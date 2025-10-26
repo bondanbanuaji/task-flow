@@ -1,0 +1,48 @@
+---
+import TaskList from '../components/TaskList.astro';
+import SimpleTaskDisplay from '../components/SimpleTaskDisplay.astro';
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow - Smart Task Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <div class="container mx-auto px-4 py-8 max-w-4xl">
+    <header class="mb-12 flex justify-between items-center">
+      <div>
+        <h1 class="text-4xl font-bold text-gray-800">TaskFlow</h1>
+        <p class="text-gray-600">Smart Task Management Web App</p>
+      </div>
+    </header>
+    
+    <main id="mainContent">
+      <div id="taskSection">
+        <TaskList />
+      </div>
+      
+      <div id="taskDisplaySection" class="mt-8">
+        <SimpleTaskDisplay />
+      </div>
+    </main>
+    
+    <footer class="mt-16 text-center text-gray-500 text-sm">
+      <p>© 2025 TaskFlow. All rights reserved.</p>
+    </footer>
+  </div>
+
+  <script>
+    // Set the backend URL as a global variable
+    window.BACKEND_URL = 'http://localhost:3001/api';
+  </script>
+</body>
+</html>

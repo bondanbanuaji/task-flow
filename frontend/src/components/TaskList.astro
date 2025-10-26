@@ -1,0 +1,50 @@
+---
+// Frontmatter
+// Jika TaskList digunakan hanya untuk form input
+---
+<form id="add-task-form" class="p-6 bg-white shadow-lg rounded-lg">
+    <input type="text" id="task-title" placeholder="Task Title" required class="mb-2 p-2 border rounded w-full">
+    <textarea id="task-description" placeholder="Description (Optional)" class="mb-2 p-2 border rounded w-full"></textarea>
+    <select id="task-priority" class="mb-4 p-2 border rounded w-full">
+        <option value="medium">Medium Priority</option>
+        <option value="high">High Priority</option>
+        <option value="low">Low Priority</option>
+    </select>
+    <button type="submit" class="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700">Add Task</button>
+    <p id="form-message" class="mt-2 text-sm"></p>
+</form>
+
+<script is:inline>
+  const form = document.getElementById('add-task-form');
+  const messageElement = document.getElementById('form-message');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    messageElement.textContent = 'Submitting...';
+    messageElement.className = 'text-yellow-600';
+
+    const title = document.getElementById('task-title').value;
+    const description = document.getElementById('task-description').value;
+    const priority = document.getElementById('task-priority').value;
+
+    try {
+      // Use dynamic import for API module (needed for inline scripts in Astro)
+      const { tasksAPI } = await import('../../public/utils/api.js');
+      
+      // ✅ Panggilan API using dynamic import
+      const newTask = await tasksAPI.create(title, description, priority);
+      
+      messageElement.textContent = `Task "${newTask.title}" added successfully!`;
+      messageElement.className = 'text-green-600';
+      form.reset();
+
+      // Opsional: Jika Anda memiliki mekanisme refresh, panggil di sini
+      // window.dispatchEvent(new CustomEvent('task:refresh')); 
+
+    } catch (error) {
+      console.error('Error creating task:', error);
+      messageElement.textContent = `Failed to add task: ${error.message}`;
+      messageElement.className = 'text-red-600';
+    }
+  });
+</script>

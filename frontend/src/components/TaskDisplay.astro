@@ -1,0 +1,78 @@
+---
+// Frontmatter (Server-Side)
+---
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+<ul id="task-list-container" class="list-none p-0">
+  <li id="status-message">Loading tasks...</li>
+</ul>
+
+<script is:inline>
+  let tasks = [];
+  let isLoading = false;
+  let error = null;
+
+  function renderTasks() {
+    const taskListContainer = document.getElementById('task-list-container');
+    const statusMessage = document.getElementById('status-message');
+    
+    if (!taskListContainer || !statusMessage) return;
+
+    if (isLoading) {
+      statusMessage.textContent = 'Loading tasks...';
+      taskListContainer.innerHTML = '';
+      return;
+    }
+    
+    if (error) {
+      statusMessage.className = "error-text";
+      statusMessage.textContent = `Error fetching tasks: ${error}`;
+      taskListContainer.innerHTML = '';
+      return;
+    }
+
+    statusMessage.textContent = `Showing all tasks (${tasks.length})`;
+    
+    if (tasks.length === 0) {
+      taskListContainer.innerHTML = '<li class="text-center py-4 text-gray-500">No tasks found.</li>';
+      return;
+    }
+
+    // Render daftar tugas
+    taskListContainer.innerHTML = tasks.map(task => `
+      <li class="task-item bg-white p-4 rounded-lg shadow-sm mb-3">
+        <h4>${task.title}</h4>
+        <p>${task.priority}</p>
+      </li>
+    `).join('');
+  }
+
+  async function fetchTasks() {
+    isLoading = true;
+    error = null;
+    renderTasks();
+    
+    try {
+      // Use dynamic import for API module (needed for inline scripts in Astro)
+      const { tasksAPI } = await import('../../public/utils/api.js');
+      
+      // ✅ Panggilan API using dynamic import
+      const data = await tasksAPI.getAll(); 
+      tasks = data;
+    } catch (e) {
+      // Tangani TypeError jika fetch masih gagal karena koneksi atau masalah lain
+      error = e instanceof Error ? e.message : "An unknown error occurred."; 
+    } finally {
+      isLoading = false;
+      renderTasks();
+    }
+  }
+
+  // Panggil fungsi saat DOM sudah siap
+  document.addEventListener('DOMContentLoaded', fetchTasks);
+</script>
+
+<style>
+  /* Style tetap sama */
+  .error-text { color: red; font-weight: bold; }
+</style>
